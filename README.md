@@ -36,6 +36,7 @@ The purpose of this package is to ease the configuration of indexes for MeiliSea
 | 0.1.x   |            |             |             | v0.26.x - v0.27.x  |
 
 MeiliSearch v1.58.0 added the `wordPosition` setting, which is the latest engine change requiring changes in this package.
+PHP 8.6 is tested with Laravel 13 only, as Pest 4 (used with Laravel 12) doesn't support PHP 8.6.
 
 ## Installation
 Install this package via Composer:

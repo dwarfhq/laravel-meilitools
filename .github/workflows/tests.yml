@@ -32,6 +32,10 @@ jobs:
             meilisearch: latest
           - version: prefer-lowest
             meilisearch: v1.58.0
+        # Pest 4, used with Laravel 12 (Testbench 10), depends on Paratest versions which don't support PHP 8.6.
+        exclude:
+          - php: 8.6
+            testbench: "10.0"
 
     runs-on: ubuntu-latest
 
