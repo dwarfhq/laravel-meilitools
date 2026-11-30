@@ -46,9 +46,8 @@ test('with advanced settings', function (): void {
         $changes = resolve(SynchronizesModel::class)(MeiliMovie::class);
         expect($changes)->not->toBeEmpty();
 
-        $values = Helpers::convertIndexDataToTable(
-            Helpers::sortSettings($settings + Arr::only($defaults, ['faceting', 'pagination', 'typoTolerance']))
-        );
+        $merged = Arr::only($defaults, ['faceting', 'pagination', 'typoTolerance', 'wordPosition']);
+        $values = Helpers::convertIndexDataToTable(Helpers::sortSettings($settings + $merged));
 
         $this->artisan('meili:model:details', ['model' => MeiliMovie::class])
             ->expectsTable(['Setting', 'Value'], $values)

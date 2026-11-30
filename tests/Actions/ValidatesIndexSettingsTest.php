@@ -91,6 +91,8 @@ test('rules', function (): void {
         'typoTolerance.disableOnAttributes'          => $list,
         'typoTolerance.disableOnAttributes.*'        => $string,
         'typoTolerance.disableOnNumbers'             => ['sometimes', 'nullable', 'boolean:strict'],
+        'wordPosition'                               => ['sometimes', 'nullable', $assoc],
+        'wordPosition.enabled'                       => ['sometimes', 'nullable', 'boolean:strict'],
     ];
 
     $rules = resolve(ValidatesIndexSettings::class)->rules();
@@ -284,7 +286,7 @@ dataset('passesProvider', function () {
         ['proximityPrecision' => [__('validation.in', ['attribute' => 'proximity precision'])]],
     ]];
 
-    foreach (['faceting', 'pagination', 'synonyms', 'typoTolerance'] as $field) {
+    foreach (['faceting', 'pagination', 'synonyms', 'typoTolerance', 'wordPosition'] as $field) {
         $name = attributeName($field);
 
         yield "{$name} not array nor assoc" => [fn (): array => [
@@ -314,6 +316,13 @@ dataset('passesProvider', function () {
         null,
         false,
         ['faceting.sortFacetValuesBy.*' => [__('validation.in', ['attribute' => 'faceting.sortFacetValuesBy.*'])]],
+    ]];
+
+    yield 'word position enabled boolean error' => [fn (): array => [
+        ['wordPosition' => ['enabled' => 'false']],
+        null,
+        false,
+        ['wordPosition.enabled' => [__('validation.boolean', ['attribute' => 'word position enabled'])]],
     ]];
 
     yield 'pagination max total hits integer error' => [fn (): array => [

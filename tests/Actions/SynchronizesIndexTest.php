@@ -294,6 +294,19 @@ test('with partial settings', function (): void {
             ->and($action($index, $typoTolerance))->toBeEmpty()
         ;
 
+        $wordPosition = ['wordPosition' => ['enabled' => false]];
+        expect($action($index, $wordPosition))->toBe(['wordPosition' => [
+            'old' => ['enabled' => true],
+            'new' => ['enabled' => false],
+        ]])
+            ->and($action($index, $wordPosition))->toBeEmpty()
+            ->and($action($index, ['wordPosition' => []]))->toBeEmpty()
+            ->and($action($index, ['wordPosition' => ['enabled' => null]]))->toBe(['wordPosition' => [
+                'old' => ['enabled' => false],
+                'new' => ['enabled' => null],
+            ]])
+        ;
+
         // Facet value sorting always contains a '*' entry, which defaults to 'alpha'.
         $sortFacetValuesBy = ['faceting' => ['sortFacetValuesBy' => ['genres' => 'count']]];
         expect($action($index, $sortFacetValuesBy))->toBe(['faceting' => [
@@ -335,8 +348,8 @@ test('with granular filterable attributes', function (): void {
  * Test SynchronizesIndex::__invoke() method with an unsupported engine version.
  */
 test('with unsupported engine', function (): void {
-    expect(fn () => Helpers::throwUnlessSupportedEngine('1.35.9'))
-        ->toThrow(MeiliToolsException::class, 'MeiliSearch engine version 1.36.0 or newer is required, found 1.35.9')
+    expect(fn () => Helpers::throwUnlessSupportedEngine('1.57.2'))
+        ->toThrow(MeiliToolsException::class, 'MeiliSearch engine version 1.58.0 or newer is required, found 1.57.2')
     ;
 
     Helpers::throwUnlessSupportedEngine(Helpers::MINIMUM_ENGINE_VERSION);

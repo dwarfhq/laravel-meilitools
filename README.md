@@ -28,13 +28,14 @@ The purpose of this package is to ease the configuration of indexes for MeiliSea
 ## Compatibility
 | Package | PHP        | Laravel     | Scout       | MeiliSearch engine |
 |---------|------------|-------------|-------------|--------------------|
-| 1.x     | 8.4 - 8.5  | 12.x - 13.x | 10.x - 11.x | >= v1.36.0         |
+| 1.1.x   | 8.4 - 8.5  | 12.x - 13.x | 10.x - 11.x | >= v1.58.0         |
+| 1.0.x   | 8.4 - 8.5  | 12.x - 13.x | 10.x - 11.x | >= v1.36.0         |
 | 0.4.x   | 8.2 - 8.4  | 10.x - 12.x | 9.x - 10.x  | v1.x.x             |
 | 0.3.x   |            |             |             | v0.28.x - v0.30.x  |
 | 0.2.x   |            |             |             | v0.26.x - v0.27.x  |
 | 0.1.x   |            |             |             | v0.26.x - v0.27.x  |
 
-MeiliSearch v1.36.0 changed the default ranking rules, which is the latest engine change requiring changes in this package.
+MeiliSearch v1.58.0 added the `wordPosition` setting, which is the latest engine change requiring changes in this package.
 
 ## Installation
 Install this package via Composer:
@@ -63,7 +64,8 @@ All settings are validated before being sent to MeiliSearch, and only actual cha
 The following settings are supported:
 `dictionary`, `displayedAttributes`, `distinctAttribute`, `facetSearch`, `faceting`, `filterableAttributes`,
 `localizedAttributes`, `nonSeparatorTokens`, `pagination`, `prefixSearch`, `proximityPrecision`, `rankingRules`,
-`searchCutoffMs`, `searchableAttributes`, `separatorTokens`, `sortableAttributes`, `stopWords`, `synonyms` and `typoTolerance`.
+`searchCutoffMs`, `searchableAttributes`, `separatorTokens`, `sortableAttributes`, `stopWords`, `synonyms`, `typoTolerance`
+and `wordPosition`.
 `filterableAttributes` accepts both attribute names and granular rules with `attributePatterns` and `features`.
 
 Experimental settings and `embedders` are not managed, and are ignored if present.
@@ -432,6 +434,9 @@ $ php artisan meili:tasks --status=failed
 ```
 
 ## Upgrading
+### From 1.0.x to 1.1.0
+- MeiliSearch v1.58.0 is now the minimum supported version, as the `wordPosition` setting is part of the default settings.
+
 ### From 0.4.x to 1.0.0
 - PHP 8.4, Laravel 12, Scout 10 and MeiliSearch v1.36.0 are now the minimum supported versions.
 - `laravel/scout` is now a required dependency, and `MeiliToolsScoutServiceProvider` has been merged into `MeiliToolsServiceProvider`.
