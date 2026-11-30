@@ -28,7 +28,7 @@ The purpose of this package is to ease the configuration of indexes for MeiliSea
 ## Compatibility
 | Package | PHP        | Laravel     | Scout       | MeiliSearch engine |
 |---------|------------|-------------|-------------|--------------------|
-| 1.1.x   | 8.4 - 8.5  | 12.x - 13.x | 10.x - 11.x | >= v1.58.0         |
+| 1.1.x   | 8.4 - 8.6  | 12.x - 13.x | 10.x - 11.x | >= v1.58.0         |
 | 1.0.x   | 8.4 - 8.5  | 12.x - 13.x | 10.x - 11.x | >= v1.36.0         |
 | 0.4.x   | 8.2 - 8.4  | 10.x - 12.x | 9.x - 10.x  | v1.x.x             |
 | 0.3.x   |            |             |             | v0.28.x - v0.30.x  |
