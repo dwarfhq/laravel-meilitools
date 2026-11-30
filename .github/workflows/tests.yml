@@ -24,22 +24,22 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php: [8.5, 8.4]
+        php: [8.6, 8.5, 8.4]
         testbench: ["11.0", "10.0"]
         version: [prefer-stable, prefer-lowest]
         include:
           - version: prefer-stable
             meilisearch: latest
           - version: prefer-lowest
-            meilisearch: v1.36.0
+            meilisearch: v1.58.0
+        # Pest 4, used with Laravel 12 (Testbench 10), depends on Paratest versions which don't support PHP 8.6.
+        exclude:
+          - php: 8.6
+            testbench: "10.0"
 
     runs-on: ubuntu-latest
 
     name: P${{ matrix.php }} - T${{ matrix.testbench }} - ${{ matrix.version }}
-
-    container:
-      image: kirschbaumdevelopment/laravel-test-runner:${{ matrix.php }}
-      options: "--user=root"
 
     services:
       meilisearch:
@@ -55,9 +55,6 @@ jobs:
           MEILI_MASTER_KEY: MeiliToolsMasterKey
           MEILI_NO_ANALYTICS: "true"
 
-    env:
-      MEILISEARCH_HOST: "http://meilisearch:7700"
-
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -66,9 +63,14 @@ jobs:
           ref: ${{ github.head_ref }}
           token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # 2.40.0
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+
       - name: Install dependencies
         run: |
-          git config --global --add safe.directory /__w/laravel-meilitools/laravel-meilitools
           composer require --dev "orchestra/testbench:^${{ matrix.testbench }}" --no-interaction --no-update
           # Laravel 12 (Testbench 10) uses Pest 4, which isn't compatible with the Pest Rector plugin, and whose type
           # coverage plugin can fail on a race when caching. Type coverage doesn't depend on Laravel, so it's skipped.

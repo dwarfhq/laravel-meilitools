@@ -142,6 +142,8 @@ class ValidateIndexSettings implements ValidatesIndexSettings
             'typoTolerance.disableOnAttributes'   => $list,
             'typoTolerance.disableOnAttributes.*' => $string,
             'typoTolerance.disableOnNumbers'      => ['sometimes', 'nullable', 'boolean:strict'],
+            'wordPosition'                        => ['sometimes', 'nullable', $assoc],
+            'wordPosition.enabled'                => ['sometimes', 'nullable', 'boolean:strict'],
         ];
     }
 

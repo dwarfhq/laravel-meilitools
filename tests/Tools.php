@@ -99,6 +99,7 @@ class Tools
                 'disableOnAttributes' => ['genres'],
                 'disableOnNumbers'    => true,
             ],
+            'wordPosition' => ['enabled' => false],
         ];
 
         if ($sorted) {

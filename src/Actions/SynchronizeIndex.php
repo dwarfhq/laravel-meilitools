@@ -29,6 +29,7 @@ class SynchronizeIndex implements SynchronizesIndex
         'pagination',
         'typoTolerance',
         'typoTolerance.minWordSizeForTypos',
+        'wordPosition',
     ];
 
     /**

@@ -19,7 +19,7 @@ class Helpers
     /**
      * Minimum supported MeiliSearch engine version.
      */
-    public const string MINIMUM_ENGINE_VERSION = '1.36.0';
+    public const string MINIMUM_ENGINE_VERSION = '1.58.0';
 
     /**
      * Whether Scout is using the MeiliSearch driver.
@@ -110,6 +110,7 @@ class Helpers
                 'disableOnAttributes' => [],
                 'disableOnNumbers'    => false,
             ],
+            'wordPosition' => ['enabled' => true],
         ];
     }
 
@@ -154,6 +155,7 @@ class Helpers
                 ),
                 'pagination'    => self::orderKeys($value, ['maxTotalHits']),
                 'typoTolerance' => self::sortTypoTolerance($value),
+                'wordPosition'  => self::orderKeys($value, ['enabled']),
                 default         => $value,
             };
         }

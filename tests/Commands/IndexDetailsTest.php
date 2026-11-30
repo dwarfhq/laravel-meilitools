@@ -38,9 +38,8 @@ test('with advanced settings', function (): void {
         $changes = resolve(SynchronizesIndex::class)('testing-details-index', $settings);
         expect($changes)->not->toBeEmpty();
 
-        $values = Helpers::convertIndexDataToTable(
-            Helpers::sortSettings($settings + Arr::only($defaults, ['faceting', 'pagination', 'typoTolerance']))
-        );
+        $merged = Arr::only($defaults, ['faceting', 'pagination', 'typoTolerance', 'wordPosition']);
+        $values = Helpers::convertIndexDataToTable(Helpers::sortSettings($settings + $merged));
 
         $this->artisan('meili:index:details', ['index' => 'testing-details-index'])
             ->expectsTable(['Setting', 'Value'], $values)
