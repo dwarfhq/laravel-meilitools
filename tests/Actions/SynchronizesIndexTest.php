@@ -7,6 +7,7 @@ use Dwarf\MeiliTools\Exceptions\MeiliToolsException;
 use Dwarf\MeiliTools\Helpers;
 use Dwarf\MeiliTools\Tests\Tools;
 use Illuminate\Support\Arr;
+use Meilisearch\Client;
 
 /**
  * Test SynchronizesIndex::__invoke() method with movie settings.
@@ -197,6 +198,39 @@ test('with typo tolerance settings', function (): void {
         ;
 
         $changes = $action('testing-synchronizes-index', $updates);
+        expect($changes)->toBeEmpty();
+    });
+});
+
+/**
+ * Test SynchronizesIndex::__invoke() method with stop words, which MeiliSearch normalizes.
+ */
+test('with normalized stop words', function (): void {
+    $this->withIndex('testing-synchronizes-index', function (): void {
+        $action = resolve(SynchronizesIndex::class);
+
+        $stopWords = ['für', 'año', 'été', 'ﬁ', 'på', 'können', 'Ärger', "s\u{307}\u{323}", '한'];
+        // Decomposed by compatibility, except å, ä and ö, and sorted like MeiliSearch does.
+        $normalized = [
+            "an\u{303}o",
+            "e\u{301}te\u{301}",
+            'fi',
+            "fu\u{308}r",
+            'können',
+            'på',
+            "s\u{307}\u{323}",
+            'Ärger',
+            "\u{1112}\u{1161}\u{11AB}",
+        ];
+        $changes = $action('testing-synchronizes-index', ['stopWords' => $stopWords]);
+        expect($changes)->toBe(['stopWords' => ['old' => [], 'new' => $normalized]])
+            ->and(resolve(Client::class)->index('testing-synchronizes-index')->getStopWords())->toBe($normalized)
+        ;
+
+        $changes = $action('testing-synchronizes-index', ['stopWords' => $stopWords]);
+        expect($changes)->toBeEmpty();
+
+        $changes = $action('testing-synchronizes-index', ['stopWords' => $normalized]);
         expect($changes)->toBeEmpty();
     });
 });

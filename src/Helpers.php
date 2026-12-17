@@ -12,6 +12,7 @@ use Illuminate\Support\Str;
 use Laravel\Scout\EngineManager;
 use Laravel\Scout\Searchable;
 use Meilisearch\Client;
+use Normalizer;
 use Throwable;
 
 class Helpers
@@ -20,6 +21,20 @@ class Helpers
      * Minimum supported MeiliSearch engine version.
      */
     public const string MINIMUM_ENGINE_VERSION = '1.58.0';
+
+    /**
+     * Letters MeiliSearch recomposes after decomposing stop words.
+     *
+     * @var array<string, string>
+     */
+    protected const array RECOMPOSED_LETTERS = [
+        "a\u{30A}" => 'å',
+        "a\u{308}" => 'ä',
+        "o\u{308}" => 'ö',
+        "A\u{30A}" => 'Å',
+        "A\u{308}" => 'Ä',
+        "O\u{308}" => 'Ö',
+    ];
 
     /**
      * Whether Scout is using the MeiliSearch driver.
@@ -137,8 +152,13 @@ class Helpers
                 'dictionary',
                 'nonSeparatorTokens',
                 'separatorTokens',
-                'sortableAttributes',
-                'stopWords' => collect($value)->uniqueStrict()->sort(\SORT_STRING)->values()->all(),
+                'sortableAttributes' => collect($value)->uniqueStrict()->sort(\SORT_STRING)->values()->all(),
+                'stopWords'          => collect($value)
+                    ->map(fn (mixed $word): mixed => \is_string($word) ? self::normalizeStopWord($word) : $word)
+                    ->uniqueStrict()
+                    ->sort(\SORT_STRING)
+                    ->values()
+                    ->all(),
                 'displayedAttributes',
                 'searchableAttributes' => collect($value)->uniqueStrict()->values()->all(),
                 'synonyms'             => collect($value)->sortKeys(\SORT_STRING)->all(),
@@ -372,6 +392,22 @@ class Helpers
                 ],
             ],
         ];
+    }
+
+    /**
+     * Normalize a stop word the way MeiliSearch stores it.
+     *
+     * MeiliSearch decomposes each character by compatibility (NFKD), without reordering combining marks across
+     * characters, and then recomposes the letters å, ä and ö, e.g. `für` is stored as `fu\u{308}r`.
+     */
+    protected static function normalizeStopWord(string $word): string
+    {
+        $normalized = '';
+        foreach (mb_str_split($word) as $character) {
+            $normalized .= Normalizer::normalize($character, Normalizer::FORM_KD) ?: $character;
+        }
+
+        return strtr($normalized, self::RECOMPOSED_LETTERS);
     }
 
     /**

@@ -103,6 +103,20 @@ test('sort settings', function (): void {
 });
 
 /**
+ * Test Helpers::sortSettings() method with stop words, which are normalized like MeiliSearch does.
+ */
+test('sort settings with stop words', function (array $stopWords, array $expected): void {
+    expect(Helpers::sortSettings(['stopWords' => $stopWords]))->toBe(['stopWords' => $expected]);
+})->with([
+    'ascii'         => [['the', 'The', 'a'], ['The', 'a', 'the']],
+    'accents'       => [['für', 'año', 'été'], ["an\u{303}o", "e\u{301}te\u{301}", "fu\u{308}r"]],
+    'nordic'        => [['på', 'können', 'Ärger', 'Öl', "A\u{30A}r", "\u{212B}"], ['können', 'på', 'Ärger', 'Å', 'År', 'Öl']],
+    'compatibility' => [['ﬁ', '²', 'ＡＢＣ'], ['2', 'ABC', 'fi']],
+    'combining'     => [["\u{1E9B}\u{323}"], ["s\u{307}\u{323}"]],
+    'duplicates'    => [['für', "fu\u{308}r", 'für'], ["fu\u{308}r"]],
+]);
+
+/**
  * Test Helpers::modelIndexName() method.
  */
 test('model index name', function (): void {
