@@ -17,7 +17,8 @@ jobs:
   lint:
     name: Linting (Composer Normalize, Rector, Pint)
 
-    if: github.event.pull_request.draft == false
+    # Pull requests from forks are skipped, as their token is read-only. The test jobs check the linting as well.
+    if: github.event.pull_request.draft == false && github.event.pull_request.head.repo.fork != true
 
     runs-on: ubuntu-latest
 
