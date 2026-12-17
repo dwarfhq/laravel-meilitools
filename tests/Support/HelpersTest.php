@@ -103,6 +103,28 @@ test('sort settings', function (): void {
 });
 
 /**
+ * Test Helpers::sortSettings() method with stop words, which are normalized like MeiliSearch does.
+ */
+test('sort settings with stop words', function (array $stopWords, array $expected): void {
+    expect(Helpers::sortSettings(['stopWords' => $stopWords]))->toBe(['stopWords' => $expected]);
+})->with([
+    'ascii'         => [['the', 'The', 'a'], ['The', 'a', 'the']],
+    'accents'       => [['für', 'año', 'été'], ["an\u{303}o", "e\u{301}te\u{301}", "fu\u{308}r"]],
+    'nordic'        => [['på', 'können', 'Ärger', 'Öl', "A\u{30A}r", "\u{212B}"], ['können', 'på', 'Ärger', 'Å', 'År', 'Öl']],
+    'compatibility' => [['ﬁ', '²', 'ＡＢＣ'], ['2', 'ABC', 'fi']],
+    'combining'     => [["\u{1E9B}\u{323}"], ["s\u{307}\u{323}"]],
+    'duplicates'    => [['für', "fu\u{308}r", 'für'], ["fu\u{308}r"]],
+    'zero'          => [['0', '⁰', '₀', '⓪', '０'], ['0']],
+    'control'       => [["a\u{0}b\u{7F}\u{9F}", "a\tb", "a\u{85}b"], ["a\tb", 'ab', "a\u{85}b"]],
+    'arabic'        => [
+        ["\u{641}\u{64A}", "\u{639}\u{644}\u{649}", "\u{643}\u{627}\u{646}", "\u{626}"],
+        ["\u{639}\u{644}\u{6CC}", "\u{641}\u{6CC}", "\u{6A9}\u{627}\u{646}", "\u{6CC}\u{654}"],
+    ],
+    'persian'       => [["\u{645}\u{6CC}\u{200C}\u{634}\u{648}\u{62F}"], ["\u{645}\u{6CC}\u{634}\u{648}\u{62F}"]],
+    'persian signs' => [["\u{6F0}\u{6F1}\u{6F9}", "\u{60C}", "\u{61F}"], [',', '019', '?']],
+]);
+
+/**
  * Test Helpers::modelIndexName() method.
  */
 test('model index name', function (): void {

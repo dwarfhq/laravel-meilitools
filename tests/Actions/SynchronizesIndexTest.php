@@ -7,6 +7,7 @@ use Dwarf\MeiliTools\Exceptions\MeiliToolsException;
 use Dwarf\MeiliTools\Helpers;
 use Dwarf\MeiliTools\Tests\Tools;
 use Illuminate\Support\Arr;
+use Meilisearch\Client;
 
 /**
  * Test SynchronizesIndex::__invoke() method with movie settings.
@@ -200,6 +201,71 @@ test('with typo tolerance settings', function (): void {
         expect($changes)->toBeEmpty();
     });
 });
+
+/**
+ * Test SynchronizesIndex::__invoke() method with stop words, which MeiliSearch normalizes.
+ */
+test('with normalized stop words', function (): void {
+    $this->withIndex('testing-synchronizes-index', function (): void {
+        $action = resolve(SynchronizesIndex::class);
+
+        $stopWords = ['für', 'año', 'été', 'ﬁ', 'på', 'können', 'Ärger', "s\u{307}\u{323}", '한'];
+        // Decomposed by compatibility, except å, ä and ö, and sorted like MeiliSearch does.
+        $normalized = [
+            "an\u{303}o",
+            "e\u{301}te\u{301}",
+            'fi',
+            "fu\u{308}r",
+            'können',
+            'på',
+            "s\u{307}\u{323}",
+            'Ärger',
+            "\u{1112}\u{1161}\u{11AB}",
+        ];
+        $changes = $action('testing-synchronizes-index', ['stopWords' => $stopWords]);
+        expect($changes)->toBe(['stopWords' => ['old' => [], 'new' => $normalized]])
+            ->and(resolve(Client::class)->index('testing-synchronizes-index')->getStopWords())->toBe($normalized)
+        ;
+
+        $changes = $action('testing-synchronizes-index', ['stopWords' => $stopWords]);
+        expect($changes)->toBeEmpty();
+
+        $changes = $action('testing-synchronizes-index', ['stopWords' => $normalized]);
+        expect($changes)->toBeEmpty();
+    });
+});
+
+/**
+ * Test SynchronizesIndex::__invoke() method with stop words in different languages.
+ */
+test('with stop words in different languages', function (array $stopWords): void {
+    $this->withIndex('testing-synchronizes-index', function () use ($stopWords): void {
+        $action = resolve(SynchronizesIndex::class);
+
+        $changes = $action('testing-synchronizes-index', ['stopWords' => $stopWords]);
+        expect($changes['stopWords']['new'] ?? null)
+            ->toBe(resolve(Client::class)->index('testing-synchronizes-index')->getStopWords())
+            ->and($action('testing-synchronizes-index', ['stopWords' => $stopWords]))->toBeEmpty()
+        ;
+    });
+})->with([
+    'arabic'     => [['في', 'على', 'إلى', 'كان', 'التي', 'شيء', 'رئيس', '؟', '،']],
+    'danish'     => [['på', 'være', 'også', 'når']],
+    'french'     => [['été', 'à', 'même', 'où', 'ça']],
+    'german'     => [['für', 'über', 'können', 'würde', 'daß']],
+    'greek'      => [['και', 'είναι', 'από', 'ή', 'ϊ']],
+    'hindi'      => [['है', 'में', 'और', 'ज़रूर']],
+    'japanese'   => [['が', 'では', 'ﾃﾞ']],
+    'korean'     => [['이', '그', '있는', '하는']],
+    'kurdish'    => [['لە', 'کە', 'بۆ', 'ئەو']],
+    'persian'    => [['که', "می\u{200C}شود", 'این', '۰', '۱۲']],
+    'polish'     => [['się', 'że', 'być', 'już', 'który']],
+    'russian'    => [['мой', 'её', 'который']],
+    'thai'       => [['ที่', 'และ', 'ทำ', 'น้ำ']],
+    'turkish'    => [['için', 'çok', 'şu', 'İle', 'değil']],
+    'vietnamese' => [['của', 'được', 'những', 'không']],
+    'symbols'    => [['⁰', '₀', '⓪', 'ﬁ', '²', "a\u{0}b", "a\tb"]],
+]);
 
 /**
  * Test SynchronizesIndex::__invoke() method with pretend.
