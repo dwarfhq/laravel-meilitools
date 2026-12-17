@@ -236,6 +236,38 @@ test('with normalized stop words', function (): void {
 });
 
 /**
+ * Test SynchronizesIndex::__invoke() method with stop words in different languages.
+ */
+test('with stop words in different languages', function (array $stopWords): void {
+    $this->withIndex('testing-synchronizes-index', function () use ($stopWords): void {
+        $action = resolve(SynchronizesIndex::class);
+
+        $changes = $action('testing-synchronizes-index', ['stopWords' => $stopWords]);
+        expect($changes['stopWords']['new'] ?? null)
+            ->toBe(resolve(Client::class)->index('testing-synchronizes-index')->getStopWords())
+            ->and($action('testing-synchronizes-index', ['stopWords' => $stopWords]))->toBeEmpty()
+        ;
+    });
+})->with([
+    'arabic'     => [['في', 'على', 'إلى', 'كان', 'التي', 'شيء', 'رئيس', '؟', '،']],
+    'danish'     => [['på', 'være', 'også', 'når']],
+    'french'     => [['été', 'à', 'même', 'où', 'ça']],
+    'german'     => [['für', 'über', 'können', 'würde', 'daß']],
+    'greek'      => [['και', 'είναι', 'από', 'ή', 'ϊ']],
+    'hindi'      => [['है', 'में', 'और', 'ज़रूर']],
+    'japanese'   => [['が', 'では', 'ﾃﾞ']],
+    'korean'     => [['이', '그', '있는', '하는']],
+    'kurdish'    => [['لە', 'کە', 'بۆ', 'ئەو']],
+    'persian'    => [['که', "می\u{200C}شود", 'این', '۰', '۱۲']],
+    'polish'     => [['się', 'że', 'być', 'już', 'który']],
+    'russian'    => [['мой', 'её', 'который']],
+    'thai'       => [['ที่', 'และ', 'ทำ', 'น้ำ']],
+    'turkish'    => [['için', 'çok', 'şu', 'İle', 'değil']],
+    'vietnamese' => [['của', 'được', 'những', 'không']],
+    'symbols'    => [['⁰', '₀', '⓪', 'ﬁ', '²', "a\u{0}b", "a\tb"]],
+]);
+
+/**
  * Test SynchronizesIndex::__invoke() method with pretend.
  */
 test('with pretend', function (): void {

@@ -23,17 +23,35 @@ class Helpers
     public const string MINIMUM_ENGINE_VERSION = '1.58.0';
 
     /**
-     * Letters MeiliSearch recomposes after decomposing stop words.
+     * Characters MeiliSearch replaces in stop words after decomposing them, regardless of language.
      *
      * @var array<string, string>
      */
-    protected const array RECOMPOSED_LETTERS = [
+    protected const array STOP_WORD_REPLACEMENTS = [
+        // Swedish letters are recomposed.
         "a\u{30A}" => 'å',
         "a\u{308}" => 'ä',
         "o\u{308}" => 'ö',
         "A\u{30A}" => 'Å',
         "A\u{308}" => 'Ä',
         "O\u{308}" => 'Ö',
+        // Arabic letters, digits and punctuation are normalized for Persian.
+        "\u{64A}"  => "\u{6CC}", // Arabic yeh to Persian yeh
+        "\u{649}"  => "\u{6CC}", // Alef maksura to Persian yeh
+        "\u{643}"  => "\u{6A9}", // Arabic kaf to Persian kaf
+        "\u{6F0}"  => '0',
+        "\u{6F1}"  => '1',
+        "\u{6F2}"  => '2',
+        "\u{6F3}"  => '3',
+        "\u{6F4}"  => '4',
+        "\u{6F5}"  => '5',
+        "\u{6F6}"  => '6',
+        "\u{6F7}"  => '7',
+        "\u{6F8}"  => '8',
+        "\u{6F9}"  => '9',
+        "\u{60C}"  => ',',
+        "\u{61F}"  => '?',
+        "\u{200C}" => '', // Zero-width non-joiner
     ];
 
     /**
@@ -398,16 +416,20 @@ class Helpers
      * Normalize a stop word the way MeiliSearch stores it.
      *
      * MeiliSearch decomposes each character by compatibility (NFKD), without reordering combining marks across
-     * characters, and then recomposes the letters å, ä and ö, e.g. `für` is stored as `fu\u{308}r`.
+     * characters, e.g. `für` is stored as `fu\u{308}r`. It then recomposes the letters å, ä and ö, removes control
+     * characters which aren't whitespace, and normalizes Arabic script for Persian, also for other languages using it.
      */
     protected static function normalizeStopWord(string $word): string
     {
         $normalized = '';
         foreach (mb_str_split($word) as $character) {
-            $normalized .= Normalizer::normalize($character, Normalizer::FORM_KD) ?: $character;
+            $decomposed = Normalizer::normalize($character, Normalizer::FORM_KD);
+            $normalized .= $decomposed === false ? $character : $decomposed;
         }
 
-        return strtr($normalized, self::RECOMPOSED_LETTERS);
+        $normalized = strtr($normalized, self::STOP_WORD_REPLACEMENTS);
+
+        return (string) preg_replace('/[\x{00}-\x{08}\x{0E}-\x{1F}\x{7F}-\x{84}\x{86}-\x{9F}]/u', '', $normalized);
     }
 
     /**
